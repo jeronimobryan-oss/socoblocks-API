@@ -64,4 +64,9 @@ public class Cart {
                 .filter(item -> itemId.equals(item.getId()))
                 .findFirst();
     }
+
+    // Vacía el carrito después de confirmar una orden
+    public void clear() {
+        items.clear();
+    }
 }
