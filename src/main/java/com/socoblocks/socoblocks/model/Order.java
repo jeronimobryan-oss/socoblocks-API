@@ -37,10 +37,11 @@ public class Order {
 
     public Order(AppUser buyer) {
         this.buyer = buyer;
-        this.status = OrderStatus.CONFIRMADA;
+        this.status = OrderStatus.PENDIENTE;
         this.createdAt = Instant.now();
     }
 
+    // Agrega una línea copiando el precio ACTUAL del set (snapshot) y acumula el total
     public void addItem(Product product, int quantity) {
         OrderItem item = new OrderItem(this, product, quantity);
         items.add(item);
