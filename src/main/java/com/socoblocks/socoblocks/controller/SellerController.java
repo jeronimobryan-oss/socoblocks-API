@@ -3,6 +3,7 @@ package com.socoblocks.socoblocks.controller;
 import com.socoblocks.socoblocks.dto.ProductRequest;
 import com.socoblocks.socoblocks.dto.ProductResponse;
 import com.socoblocks.socoblocks.dto.UpdateActiveRequest;
+import com.socoblocks.socoblocks.dto.UpdateStockRequest;
 import com.socoblocks.socoblocks.service.SellerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -54,5 +55,31 @@ public class SellerController {
             @Valid @RequestBody UpdateActiveRequest request) {
 
         return ResponseEntity.ok(sellerService.changeActive(jwt.getSubject(), id, request));
+    }
+
+    // PATCH /api/vendedor/sets/{id}/stock
+    @PatchMapping("/{id}/stock")
+    public ResponseEntity<ProductResponse> updateStock(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateStockRequest request) {
+
+        return ResponseEntity.ok(sellerService.updateStock(jwt.getSubject(), id, request));
+    }
+
+    // DELETE /api/vendedor/sets/{id}
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id) {
+
+        sellerService.delete(jwt.getSubject(), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // GET /api/vendedor/sets/bajo-inventario
+    @GetMapping("/bajo-inventario")
+    public ResponseEntity<List<ProductResponse>> lowStock(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(sellerService.lowStock(jwt.getSubject()));
     }
 }

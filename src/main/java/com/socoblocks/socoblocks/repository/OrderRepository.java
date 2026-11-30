@@ -12,4 +12,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     // Una orden SOLO si es del usuario (si es ajena → 404)
     Optional<Order> findByIdAndBuyerUsername(Long id, String username);
+
+    boolean existsByItemsProductId(Long id);
 }

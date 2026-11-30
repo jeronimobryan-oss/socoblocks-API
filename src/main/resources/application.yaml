@@ -17,3 +17,5 @@ app:
   admin:
     username: admin
     password: change-me
+  inventory:
+    low-stock-threshold: 5

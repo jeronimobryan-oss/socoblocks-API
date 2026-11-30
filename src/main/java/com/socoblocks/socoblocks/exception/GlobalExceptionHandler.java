@@ -23,7 +23,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(ApiError.of(status, message));
     }
 
-    // Nuevo: 400 para el carrito vacío
     @ExceptionHandler(EmptyCartException.class)
     public ResponseEntity<ApiError> handleBadRequest(RuntimeException ex) {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage());
@@ -39,7 +38,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "No tienes permiso para realizar esta acción");
     }
 
-    @ExceptionHandler(UsernameAlreadyExistsException.class)
+    @ExceptionHandler({UsernameAlreadyExistsException.class, ProductHasOrdersException.class})
     public ResponseEntity<ApiError> handleConflict(RuntimeException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());
     }
