@@ -23,6 +23,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(ApiError.of(status, message));
     }
 
+    // Nuevo: 400 para el carrito vacío
+    @ExceptionHandler(EmptyCartException.class)
+    public ResponseEntity<ApiError> handleBadRequest(RuntimeException ex) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiError> handleAuth(AuthenticationException ex) {
         return build(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos");
@@ -38,7 +44,8 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage());
     }
 
-    @ExceptionHandler({UserNotFoundException.class, ProductNotFoundException.class, CartItemNotFoundException.class})
+    @ExceptionHandler({UserNotFoundException.class, ProductNotFoundException.class,
+            CartItemNotFoundException.class, OrderNotFoundException.class})
     public ResponseEntity<ApiError> handleNotFound(RuntimeException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }
@@ -75,4 +82,6 @@ public class GlobalExceptionHandler {
         log.error("Error no controlado", ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "Ups! Ha ocurrido un error inesperado");
     }
+
+
 }

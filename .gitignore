@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Guías locales ###
+GUIA_SELLER_ACTIONS.md
