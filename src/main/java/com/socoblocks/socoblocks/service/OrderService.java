@@ -26,6 +26,7 @@ public class OrderService {
     private final BaseMapper<Order, OrderResponse> orderMapper;
 
     // POST /api/coleccionista/ordenes
+    @Transactional
     public OrderResponse checkout(String username) {
         Cart cart = cartRepository.findByUserUsername(username)
                 .filter(c -> !c.getItems().isEmpty())

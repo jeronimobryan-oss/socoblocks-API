@@ -34,3 +34,6 @@ build/
 
 ### Guías locales ###
 GUIA_SELLER_ACTIONS.md
+
+### Colecciones de Postman locales ###
+socoblocks-seller-actions-tests.postman_collection.json
