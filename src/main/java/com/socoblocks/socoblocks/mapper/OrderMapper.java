@@ -32,6 +32,7 @@ public class OrderMapper implements BaseMapper<Order, OrderResponse> {
 
         return new OrderResponse(
                 order.getId(),
+                order.getBuyer().getUsername(),
                 order.getStatus().name(),
                 order.getCreatedAt(),
                 items,

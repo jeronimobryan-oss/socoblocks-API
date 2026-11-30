@@ -12,10 +12,12 @@ import com.socoblocks.socoblocks.model.Order;
 import com.socoblocks.socoblocks.model.Product;
 import com.socoblocks.socoblocks.repository.CartRepository;
 import com.socoblocks.socoblocks.repository.OrderRepository;
+import com.socoblocks.socoblocks.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -23,6 +25,7 @@ import java.util.List;
 public class OrderService {
     private final OrderRepository orderRepository;
     private final CartRepository cartRepository;
+    private final ProductRepository productRepository;
     private final BaseMapper<Order, OrderResponse> orderMapper;
 
     // POST /api/coleccionista/ordenes
@@ -34,19 +37,26 @@ public class OrderService {
 
         Order order = new Order(cart.getUser());
 
-        for (CartItem item : cart.getItems()) {
+        // Siempre en el mismo orden (por id de set) para evitar bloqueos
+        List<CartItem> lines = cart.getItems()
+                .stream()
+                .sorted(Comparator.comparing((CartItem item) -> item.getProduct().getId()))
+                .toList();
+
+        for (CartItem item : lines) {
             Product product = item.getProduct();
 
             // Un set desactivado ya no se puede comprar
             if (!product.isActive()) {
                 throw new ProductNotFoundException(product.getId());
             }
-            // El stock pudo cambiar desde que se agregó al carrito
-            if (item.getQuantity() > product.getStock()) {
-                throw new OutOfStockException(product.getName(), product.getStock());
+
+            // valida y descuenta en una sola operación
+            if (productRepository.discountStock(product.getId(), item.getQuantity()) == 0) {
+                throw new OutOfStockException(product.getName(),
+                        productRepository.findStockById(product.getId()));
             }
 
-            product.setStock(product.getStock() - item.getQuantity());
             order.addItem(product, item.getQuantity());   // copia el precio de HOY
         }
 
@@ -56,7 +66,8 @@ public class OrderService {
         return orderMapper.mapEntityToDTO(saved);
     }
 
-    // GET /api/coleccionista/ordenes
+    // GET /api/coleccionista/ordenes  (RF-015)
+    @Transactional(readOnly = true)
     public List<OrderResponse> listMine(String username) {
         return orderRepository.findByBuyerUsernameOrderByCreatedAtDesc(username)
                 .stream()
@@ -64,7 +75,8 @@ public class OrderService {
                 .toList();
     }
 
-    // GET /api/coleccionista/ordenes/{id}
+    // GET /api/coleccionista/ordenes/{id}  (RF-016)
+    @Transactional(readOnly = true)
     public OrderResponse getMine(String username, Long id) {
         return orderRepository.findByIdAndBuyerUsername(id, username)
                 .map(orderMapper::mapEntityToDTO)
