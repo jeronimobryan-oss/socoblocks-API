@@ -50,8 +50,14 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage());
     }
 
-    @ExceptionHandler({UserNotFoundException.class, ProductNotFoundException.class,
-            CartItemNotFoundException.class, OrderNotFoundException.class})
+    @ExceptionHandler({AlreadyInWishlistException.class, AlreadyInCollectionException.class,
+            PurchaseRequiredException.class})
+    public ResponseEntity<ApiError> handleBusinessConflict(RuntimeException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler({UserNotFoundException.class, ProductNotFoundException.class, CartItemNotFoundException.class,
+            WishlistItemNotFoundException.class, OrderNotFoundException.class})
     public ResponseEntity<ApiError> handleNotFound(RuntimeException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }

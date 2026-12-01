@@ -52,6 +52,7 @@ public class SecurityConfig {
                         //Rutas privadas con roles
                         .requestMatchers("/api/carrito/**").hasAnyRole("COLECCIONISTA", "VENDEDOR")
                         .requestMatchers("/api/coleccionista/**").hasAnyRole("COLECCIONISTA", "VENDEDOR")
+                        .requestMatchers("/api/wishlist/**", "/api/coleccion/**").hasAnyRole("COLECCIONISTA", "VENDEDOR")
                         .requestMatchers("/api/vendedor/**").hasRole("VENDEDOR")
 
                         // Cualquier otra ruta (ej. comentar, ver perfil) requiere estar autenticado
