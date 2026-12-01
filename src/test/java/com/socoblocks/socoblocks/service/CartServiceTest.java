@@ -65,7 +65,7 @@ class CartServiceTest {
 
     @Test
     void agregarProductoInexistenteLanzaNotFound() {
-        when(productRepository.findById(99L)).thenReturn(Optional.empty());
+        when(productRepository.findByIdAndActiveTrue(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.addItem(JARED, new AddCartItemRequest(99L, 1)))
                 .isInstanceOf(ProductNotFoundException.class);
     }
@@ -73,7 +73,7 @@ class CartServiceTest {
     @Test
     void agregarProductoSinStockLanzaOutOfStock() {
         edgar.setStock(0);
-        when(productRepository.findById(1L)).thenReturn(Optional.of(edgar));
+        when(productRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(edgar));
         assertThatThrownBy(() -> service.addItem(JARED, new AddCartItemRequest(1L, 1)))
                 .isInstanceOf(OutOfStockException.class);
         verify(cartRepository, never()).save(any());
@@ -81,7 +81,7 @@ class CartServiceTest {
 
     @Test
     void agregarCreaCarritoSiNoExisteYCalculaTotal() {
-        when(productRepository.findById(1L)).thenReturn(Optional.of(edgar));
+        when(productRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(edgar));
         when(cartRepository.findByUserUsername(JARED)).thenReturn(Optional.empty());
         when(appUserRepository.findByUsername(JARED)).thenReturn(Optional.of(user));
         when(cartRepository.save(any(Cart.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -94,7 +94,7 @@ class CartServiceTest {
 
     @Test
     void noPermiteSuperarStockSumandoLoQueYaHayEnElCarrito() {
-        when(productRepository.findById(1L)).thenReturn(Optional.of(edgar));
+        when(productRepository.findByIdAndActiveTrue(1L)).thenReturn(Optional.of(edgar));
         when(cartRepository.findByUserUsername(JARED)).thenReturn(Optional.of(carritoCon(4)));
         assertThatThrownBy(() -> service.addItem(JARED, new AddCartItemRequest(1L, 2)))
                 .isInstanceOf(OutOfStockException.class);

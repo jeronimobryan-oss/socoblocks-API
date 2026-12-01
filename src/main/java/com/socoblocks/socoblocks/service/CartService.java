@@ -34,9 +34,8 @@ public class CartService {
     public CartResponse addItem(String username, AddCartItemRequest request) {
 
         //Buscar el producto
-        Product product = productRepository.findById(request.productId())
-                .orElseThrow(() ->
-                        new ProductNotFoundException(request.productId()));
+        Product product = productRepository.findByIdAndActiveTrue(request.productId())
+                .orElseThrow(() -> new ProductNotFoundException(request.productId()));
 
         //Validar que haya stock
         if (product.getStock() <= 0) {
