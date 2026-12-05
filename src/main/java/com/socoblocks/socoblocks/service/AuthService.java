@@ -38,6 +38,7 @@ public class AuthService {
             AppUser user = new AppUser(request.username(),
                     passwordEncoder.encode(request.password()),
                     assignedRole);
+            user.setNombre(request.nombre().trim());
             return mapper.mapEntityToDTO(repository.saveAndFlush(user));
         } catch (DataIntegrityViolationException e) {
             log.error("Error al registrar usuario", e.getMostSpecificCause());

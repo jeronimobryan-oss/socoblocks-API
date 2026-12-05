@@ -45,19 +45,25 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "No tienes permiso para realizar esta acción");
     }
 
+    @ExceptionHandler(ReviewForbiddenException.class)
+    public ResponseEntity<ApiError> handleReviewForbidden(ReviewForbiddenException ex) {
+        return build(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     @ExceptionHandler({UsernameAlreadyExistsException.class, ProductHasOrdersException.class})
     public ResponseEntity<ApiError> handleConflict(RuntimeException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler({AlreadyInWishlistException.class, AlreadyInCollectionException.class,
-            PurchaseRequiredException.class})
+            PurchaseRequiredException.class, AlreadyReviewedException.class,
+            ReviewPurchaseRequiredException.class})
     public ResponseEntity<ApiError> handleBusinessConflict(RuntimeException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler({UserNotFoundException.class, ProductNotFoundException.class, CartItemNotFoundException.class,
-            WishlistItemNotFoundException.class, OrderNotFoundException.class})
+            WishlistItemNotFoundException.class, OrderNotFoundException.class, ReviewNotFoundException.class})
     public ResponseEntity<ApiError> handleNotFound(RuntimeException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }

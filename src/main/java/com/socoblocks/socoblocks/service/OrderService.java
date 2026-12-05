@@ -6,6 +6,7 @@ import com.socoblocks.socoblocks.exception.OrderNotFoundException;
 import com.socoblocks.socoblocks.exception.OutOfStockException;
 import com.socoblocks.socoblocks.exception.ProductNotFoundException;
 import com.socoblocks.socoblocks.mapper.BaseMapper;
+import com.socoblocks.socoblocks.mapper.OrderMapper;
 import com.socoblocks.socoblocks.model.Cart;
 import com.socoblocks.socoblocks.model.CartItem;
 import com.socoblocks.socoblocks.model.Order;
@@ -27,6 +28,7 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final ProductRepository productRepository;
     private final BaseMapper<Order, OrderResponse> orderMapper;
+    private final OrderMapper sellerOrderMapper;
 
     // POST /api/coleccionista/ordenes
     @Transactional
@@ -81,5 +83,14 @@ public class OrderService {
         return orderRepository.findByIdAndBuyerUsername(id, username)
                 .map(orderMapper::mapEntityToDTO)
                 .orElseThrow(() -> new OrderNotFoundException(id));
+    }
+
+    // GET /api/vendedor/ordenes
+    @Transactional(readOnly = true)
+    public List<OrderResponse> listForSeller(String username) {
+        return orderRepository.findAllContainingSellerProducts(username)
+                .stream()
+                .map(order -> sellerOrderMapper.mapForSeller(order, username))
+                .toList();
     }
 }
