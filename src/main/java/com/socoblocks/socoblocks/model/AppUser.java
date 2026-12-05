@@ -26,6 +26,10 @@ public class AppUser {
     @Column(nullable = false)
     private Role role;
 
+    // Nombre público (se muestra en las reseñas). Opcional en BD: el admin inicial no tiene
+    @Column(length = 50)
+    private String nombre;
+
     public AppUser(String username, String password, Role role) {
         this.username = username;
         this.password = password;
